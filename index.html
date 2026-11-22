@@ -144,6 +144,7 @@ canvas.wave{display:block;width:100%;height:26px;margin-top:4px}
 .svc .sv{position:absolute;inset:0;z-index:-2}
 .svc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .7s ease;opacity:1}
 .svc video.off{opacity:0}
+.svc video[data-src$="svc-ai2.mp4"]{object-position:50% 8%}
 .svc:hover video{transform:scale(1.07)}
 .svc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78) 100%)}
 .svc::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold);transition:width .45s ease;z-index:1}
