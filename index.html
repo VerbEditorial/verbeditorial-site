@@ -142,7 +142,8 @@ canvas.wave{display:block;width:100%;height:26px;margin-top:4px}
 .services .svc p{min-height:5.2em}
 .svc{position:relative;min-width:0;min-height:460px;border-radius:6px;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:#1A1A19;border:1px solid var(--rule)}
 .svc .sv{position:absolute;inset:0;z-index:-2}
-.svc video{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.svc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .7s ease;opacity:1}
+.svc video.off{opacity:0}
 .svc:hover video{transform:scale(1.07)}
 .svc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78) 100%)}
 .svc::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold);transition:width .45s ease;z-index:1}
@@ -337,7 +338,7 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
         <div class="svc" data-clip="img/svc-editorial2.mp4" data-poster="img/svc-editorial2-poster.webp"><span class="tc">V1 · Editorial</span><h3>Editorial</h3><p>Storytelling for short and long form: brand films, documentaries, corporate and campaign work. Structure, pacing and performance, shaped with you from the first assembly.</p></div>
         <div class="svc" data-clip="img/svc-motion.mp4" data-poster="img/svc-motion-poster.webp"><span class="tc">V2 · Motion</span><h3>Motion graphics</h3><p>Titles, typography and animation that carry the same look and rhythm as the cut, so the graphics feel like part of the film instead of a layer on top.</p></div>
         <div class="svc" data-clip="img/svc-design.mp4" data-poster="img/svc-design-poster.webp"><span class="tc">V3 · Design</span><h3>Design</h3><p>Visual identity for a piece or a series. It starts with listening: who the audience is, what they need to feel, and what the story has to do.</p></div>
-        <div class="svc" data-clip="img/svc-ai.mp4" data-poster="img/svc-ai-poster.webp"><span class="tc">V4 · AI</span><h3>AI</h3><p>Generated footage, voices and tools built into the workflow where they help: faster versions, new looks, fewer limits on a budget. An editor's judgment still decides what serves the story.</p></div>
+        <div class="svc" data-clip="img/svc-ai.mp4|img/svc-ai2.mp4" data-poster="img/svc-ai-poster.webp"><span class="tc">V4 · AI</span><h3>AI</h3><p>Generated footage, voices and tools built into the workflow where they help: faster versions, new looks, fewer limits on a budget. An editor's judgment still decides what serves the story.</p></div>
       </div>
     </div>
   </section>
@@ -715,16 +716,30 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
   setupVid("bandVid","img/band-loop.mp4");
   setupVid("contactVid","img/contact-loop.mp4");
   // Service cards: each card's clip (data-clip) plays on hover on desktop, and while on screen on touch devices.
+  // Several clips separated by "|" play one after another with a dissolve, then loop back to the first.
   [].forEach.call(document.querySelectorAll(".svc[data-clip]"),function(card){
-    var src=card.dataset.clip;if(!src)return;
+    var list=(card.dataset.clip||"").split("|").filter(Boolean);if(!list.length)return;
+    var multi=list.length>1, cur=0, active=false;
     var wrap=document.createElement("div");wrap.className="sv";wrap.setAttribute("aria-hidden","true");
-    var v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.src=src;
-    if(card.dataset.poster)v.poster=card.dataset.poster;
-    wrap.appendChild(v);var slot=card.querySelector(".slot");if(slot)slot.remove();card.insertBefore(wrap,card.firstChild);
-    v.addEventListener("error",function(){fetch(src).then(function(r){return r.blob()}).then(function(b){v.src=URL.createObjectURL(b)}).catch(function(){})},{once:true});
-    function go(){if(reduce)return;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
-    if(window.matchMedia("(hover:hover)").matches){card.addEventListener("pointerenter",go);card.addEventListener("pointerleave",function(){v.pause()})}
-    else if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?go():v.pause()})},{threshold:.4}).observe(card)}
+    var vids=list.map(function(src,k){
+      var v=document.createElement("video");v.muted=true;v.playsInline=true;v.loop=!multi;v.preload=k?"none":"metadata";
+      v.dataset.src=src;if(!k)v.src=src;
+      if(!k&&card.dataset.poster)v.poster=card.dataset.poster;
+      if(k)v.className="off";
+      v.addEventListener("error",function(){if(v.dataset.blob)return;v.dataset.blob=1;fetch(src).then(function(r){return r.blob()}).then(function(b){v.src=URL.createObjectURL(b);if(active&&vids[cur]===v)play(v)}).catch(function(){})},{once:true});
+      wrap.appendChild(v);return v});
+    var slot=card.querySelector(".slot");if(slot)slot.remove();card.insertBefore(wrap,card.firstChild);
+    function ensure(v){if(!v.getAttribute("src")){v.src=v.dataset.src;v.preload="auto"}}
+    function play(v){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
+    if(multi)vids.forEach(function(v,k){
+      v.addEventListener("timeupdate",function(){if(k===cur&&v.duration&&v.duration-v.currentTime<1.2)ensure(vids[(k+1)%vids.length])});
+      v.addEventListener("ended",function(){if(k!==cur)return;var n=(k+1)%vids.length,nv=vids[n];ensure(nv);nv.currentTime=0;
+        nv.classList.remove("off");v.classList.add("off");cur=n;if(active)play(nv)});
+    });
+    function go(){if(reduce)return;active=true;ensure(vids[cur]);play(vids[cur])}
+    function stop(){active=false;vids[cur].pause()}
+    if(window.matchMedia("(hover:hover)").matches){card.addEventListener("pointerenter",go);card.addEventListener("pointerleave",stop)}
+    else if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?go():stop()})},{threshold:.4}).observe(card)}
   });
 
   /* ---------- caption card that follows the cursor ---------- */
