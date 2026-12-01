@@ -259,6 +259,17 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
 @media (hover:none){.cursorcard{display:none}}
 
 /* headings build in letter by letter (only those still below the fold at load) */
+.split .w{display:inline-block;white-space:nowrap}
+@media (max-width:760px){.svc[data-clip^="img/svc-design"]{background:#0A0A0A}.svc[data-clip^="img/svc-design"] video{object-fit:contain;object-position:50% 0}}
+@media (max-width:760px){.dock .avail{display:none}.dock .wrap{justify-content:flex-end}.dock{transition:opacity .3s}body:not(.past-hero) .dock{opacity:0;pointer-events:none}body:not(.past-hero) .dock *{pointer-events:none!important}body.past-hero .dock .sound .lbl{display:none}body.past-hero .dock .sound{padding:10px 12px}}
+.cap{align-items:baseline}
+.cap span:first-child{font-family:var(--display);font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink)}
+@media (max-width:600px){.cap{flex-direction:column;gap:2px}}
+#contact form{background:rgba(10,10,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:6px}
+#contact .tc{color:rgba(242,240,235,.86)}
+#contact input,#contact textarea{background:rgba(10,10,10,.5);border-color:rgba(255,255,255,.22)}
+#contact .note{color:rgba(242,240,235,.72)}
+
 .split .ch{display:inline-block;white-space:pre}
 .split.armed .ch{opacity:.12;filter:blur(6px);transform:translateY(.12em)}
 .split.armed.in .ch{opacity:1;filter:none;transform:none;transition:opacity .5s,filter .5s,transform .5s;transition-delay:calc(var(--i)*22ms)}
@@ -336,10 +347,10 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
     <div class="wrap">
       <div class="label"><i>02.</i> Services</div>
       <div class="services">
-        <div class="svc" data-clip="img/svc-editorial2.mp4" data-poster="img/svc-editorial2-poster.webp"><span class="tc">V1 · Editorial</span><h3>Editorial</h3><p>Storytelling for short and long form: brand films, documentaries, corporate and campaign work. Structure, pacing and performance, shaped with you from the first assembly.</p></div>
-        <div class="svc" data-clip="img/svc-motion.mp4" data-poster="img/svc-motion-poster.webp"><span class="tc">V2 · Motion</span><h3>Motion graphics</h3><p>Titles, typography and animation that carry the same look and rhythm as the cut, so the graphics feel like part of the film instead of a layer on top.</p></div>
-        <div class="svc" data-clip="img/svc-design.mp4" data-poster="img/svc-design-poster.webp"><span class="tc">V3 · Design</span><h3>Design</h3><p>Visual identity for a piece or a series. It starts with listening: who the audience is, what they need to feel, and what the story has to do.</p></div>
-        <div class="svc" data-clip="img/svc-ai.mp4|img/svc-ai2.mp4" data-poster="img/svc-ai-poster.webp"><span class="tc">V4 · AI</span><h3>AI</h3><p>Generated footage, voices and tools built into the workflow where they help: faster versions, new looks, fewer limits on a budget. An editor's judgment still decides what serves the story.</p></div>
+        <div class="svc" data-clip="img/svc-editorial2.mp4" data-poster="img/svc-editorial2-poster.webp"><h3>Editorial</h3><p>Storytelling for short and long form: brand films, documentaries, corporate and campaign work. Structure, pacing and performance, shaped with you from the first assembly.</p></div>
+        <div class="svc" data-clip="img/svc-motion.mp4" data-poster="img/svc-motion-poster.webp"><h3>Motion graphics</h3><p>Titles, typography and animation that carry the same look and rhythm as the cut, so the graphics feel like part of the film instead of a layer on top.</p></div>
+        <div class="svc" data-clip="img/svc-design.mp4" data-poster="img/svc-design-poster.webp"><h3>Design</h3><p>Visual identity for a piece or a series. It starts with listening: who the audience is, what they need to feel, and what the story has to do.</p></div>
+        <div class="svc" data-clip="img/svc-ai.mp4|img/svc-ai2.mp4" data-poster="img/svc-ai-poster.webp"><h3>AI</h3><p>Generated footage, voices and tools built into the workflow where they help: faster versions, new looks, fewer limits on a budget. An editor's judgment still decides what serves the story.</p></div>
       </div>
     </div>
   </section>
@@ -464,7 +475,7 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
       frame.appendChild(f);
     }else{
       var a=document.createElement("a");a.className="slate";a.href="https://vimeo.com/"+id;a.target="_blank";a.rel="noopener";a.dataset.caption=works[i][1].replace("&amp;","&");a.dataset.text="Skim across to scrub. Click to watch on Vimeo.";
-      a.innerHTML='<div class="row tc"><span>'+n+' · '+works[i][2]+'</span><span class="tcin">'+tc(BASE+i*37)+'</span></div><span class="play" aria-hidden="true"></span><div class="row tc"><span>Plays here on the live site</span><span>Watch ↗</span></div><div class="scrub"><b></b></div>';
+      a.innerHTML='<div class="row tc"><span>'+n+'</span><span class="tcin" hidden></span></div><span class="play" aria-hidden="true"></span><div class="row tc"><span></span><span>Watch on Vimeo ↗</span></div><div class="scrub"><b></b></div>';
       // hover scrub: moving across the slate scrubs a timecode and progress bar
       (function(a,i){var t=a.querySelector(".tcin"),b=a.querySelector(".scrub b");
         a.addEventListener("pointermove",function(e){var r=a.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
@@ -642,10 +653,18 @@ footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:8px;p
   function playLogo(){la.classList.remove("play");void la.offsetWidth;la.classList.add("play")}
   playLogo();la.addEventListener("click",playLogo);
 
+  /* ---------- phones: shrink the sound button once past the opening screen ---------- */
+  (function(){var on=false;function chk(){var p=scrollY>innerHeight*.6;if(p!==on){on=p;document.body.classList.toggle("past-hero",p)}}addEventListener("scroll",chk,{passive:true});chk()})();
+
   /* ---------- headings build in letter by letter ---------- */
   [].forEach.call(document.querySelectorAll(".split"),function(el){
     var t=el.textContent;el.setAttribute("aria-label",t);el.textContent="";
-    for(var k=0;k<t.length;k++){var s=document.createElement("span");s.className="ch";s.setAttribute("aria-hidden","true");s.style.setProperty("--i",k);s.textContent=t[k];el.appendChild(s)}
+    // letters are grouped into whole words so a line can only wrap between words
+    var k=0;t.split(/(\s+)/).forEach(function(part){
+      if(!part)return;if(/^\s+$/.test(part)){el.appendChild(document.createTextNode(" "));k++;return}
+      var w=document.createElement("span");w.className="w";w.setAttribute("aria-hidden","true");
+      for(var c=0;c<part.length;c++){var s=document.createElement("span");s.className="ch";s.style.setProperty("--i",k++);s.textContent=part[c];w.appendChild(s)}
+      el.appendChild(w)});
     if(reduce||!("IntersectionObserver" in window)||el.getBoundingClientRect().top<innerHeight)return;
     el.classList.add("armed");
     var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){el.classList.add("in");io.disconnect()}},{threshold:.4});io.observe(el);
